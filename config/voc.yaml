@@ -1,0 +1,42 @@
+dataset_params:
+  im_train_path: 'public/train/images'
+  ann_train_path: 'public/train_labels.csv'
+  im_test_path: 'public/test/images'
+  ann_test_path: null  # Test không cần annotation
+  num_classes : 2  # background(0) + vin_car(1)
+
+model_params:
+  im_channels : 3
+  aspect_ratios: [0.5, 1, 2] # Rút gọn lại cho phù hợp xe cộ
+  scales: [8, 16, 32, 64, 128] # CHANGE: 5 tầng FPN cần 5 scales (thêm 8, 16 cho small objects)
+  min_im_size : 1024  # CHANGE: Tăng từ 800 lên 1024 để xe nhỏ chiếm % lớn hơn
+  max_im_size : 1536
+  backbone_out_channels : 256 # CHANGE: FPN luôn trả về 256 channels
+  fc_inner_dim : 1024
+  rpn_bg_threshold : 0.3
+  rpn_fg_threshold : 0.7
+  rpn_nms_threshold : 0.7
+  rpn_train_prenms_topk : 2000
+  rpn_test_prenms_topk : 1000
+  rpn_train_topk : 2000
+  rpn_test_topk : 1000
+  rpn_batch_size : 256
+  rpn_pos_fraction : 0.5
+  roi_iou_threshold : 0.5
+  roi_low_bg_iou : 0.5 # Giữ cân bằng
+  roi_pool_size : 7
+  roi_nms_threshold : 0.6 # Giảm xuống để loại bỏ box chồng lấn tốt hơn
+  roi_topk_detections : 100
+  roi_score_threshold : 0.5  # Model sẽ học tốt hơn nên có thể tăng để filter background
+  roi_batch_size : 128
+  roi_pos_fraction : 0.25
+
+train_params:
+  task_name: 'vin_car_detection'
+  seed : 1111
+  acc_steps : 4 # CHANGE: Tăng lên 4 để giả lập Batch Size lớn hơn, ổn định training
+  num_epochs: 30  # Hạ về 30 epochs vì đã giảm negative samples
+  lr_steps : [20, 25]
+  lr: 0.001  # Giảm từ 0.005 vì batch size quá nhỏ
+  ckpt_name: 'faster_rcnn_vin_car_detection.pth'
+  negative_sample_ratio: 0.5  # Chỉ dùng 50% background images để balance loss
